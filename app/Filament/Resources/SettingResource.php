@@ -24,13 +24,41 @@ class SettingResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('key')
-                    ->required(),
+                    ->required()
+                    ->readOnly(),
+                
                 Forms\Components\Textarea::make('value')
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->hidden(fn ($get) => $get('key') === 'footer_configuration'),
+
+                Forms\Components\Repeater::make('footer_links')
+                    ->schema([
+                        Forms\Components\TextInput::make('title')
+                            ->label('Judul Bagian (Contoh: Layanan)')
+                            ->required(),
+                        Forms\Components\Repeater::make('links')
+                            ->schema([
+                                Forms\Components\TextInput::make('label')
+                                    ->label('Teks Link')
+                                    ->required(),
+                                Forms\Components\TextInput::make('url')
+                                    ->label('URL')
+                                    ->required(),
+                                Forms\Components\Checkbox::make('new_tab')
+                                    ->label('Buka di tab baru'),
+                            ])
+                            ->label('Daftar Link')
+                    ])
+                    ->columnSpanFull()
+                    ->hidden(fn ($get) => $get('key') !== 'footer_configuration')
+                    ->label('Konfigurasi Link Footer'),
+
                 Forms\Components\TextInput::make('type')
-                    ->required(),
+                    ->required()
+                    ->readOnly(),
                 Forms\Components\TextInput::make('group')
-                    ->required(),
+                    ->required()
+                    ->readOnly(),
             ]);
     }
 

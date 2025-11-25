@@ -4,7 +4,44 @@
 @section('meta_description', 'Akenpro menyediakan solusi IT lengkap: software kasir, aplikasi custom, CCTV, jaringan, dan layanan IT profesional untuk bisnis Anda.')
 
 @section('content')
-<!-- Hero Section -->
+<!-- Slider Section -->
+@if($sliders->count() > 0)
+<section class="slider-section">
+    <div class="slider-container">
+        @foreach($sliders as $index => $slider)
+        <div class="slide {{ $index === 0 ? 'active' : '' }}" style="background-image: url('{{ Storage::url($slider->image) }}');">
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                @if($slider->subtitle)
+                <p class="slide-subtitle">{{ $slider->subtitle }}</p>
+                @endif
+                <h1 class="slide-title">{{ $slider->title }}</h1>
+                @if($slider->description)
+                <p class="slide-description">{{ $slider->description }}</p>
+                @endif
+                @if($slider->button_text && $slider->button_url)
+                <div class="slide-buttons">
+                    <a href="{{ $slider->button_url }}" class="btn btn-primary">{{ $slider->button_text }}</a>
+                </div>
+                @endif
+            </div>
+        </div>
+        @endforeach
+    </div>
+    
+    @if($sliders->count() > 1)
+    <button class="slider-prev" onclick="changeSlide(-1)">❮</button>
+    <button class="slider-next" onclick="changeSlide(1)">❯</button>
+    
+    <div class="slider-dots">
+        @foreach($sliders as $index => $slider)
+        <span class="dot {{ $index === 0 ? 'active' : '' }}" onclick="currentSlide({{ $index }})"></span>
+        @endforeach
+    </div>
+    @endif
+</section>
+@else
+<!-- Fallback Hero Section -->
 <section class="hero">
     <div class="floating-element floating-1"></div>
     <div class="floating-element floating-2"></div>
@@ -22,6 +59,7 @@
         </div>
     </div>
 </section>
+@endif
 
 <!-- Services Section -->
 <section class="services section" id="services">
@@ -94,6 +132,80 @@
         </div>
     </div>
 </section>
+
+
+
+<!-- Customers Section -->
+@if(isset($customers) && $customers->count() > 0)
+<section class="customers section">
+    <div class="container">
+        <h2 class="section-title gradient-text text-center">Dipercaya Oleh</h2>
+        <p class="section-subtitle">Ratusan bisnis telah mempercayai Akenpro untuk solusi IT mereka</p>
+        
+        <div class="customers-grid">
+            @foreach($customers as $customer)
+            <div class="customer-logo fade-in">
+                @if($customer->logo)
+                <img src="{{ asset('storage/' . $customer->logo) }}" alt="{{ $customer->name }}" title="{{ $customer->name }}">
+                @else
+                <div class="customer-placeholder">
+                    <span>{{ substr($customer->name, 0, 2) }}</span>
+                </div>
+                @endif
+                <p class="customer-name">{{ $customer->name }}</p>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- Testimonials Section -->
+@if(isset($testimonials) && $testimonials->count() > 0)
+<section class="testimonials section">
+    <div class="container">
+        <h2 class="section-title gradient-text text-center">Apa Kata Mereka?</h2>
+        <p class="section-subtitle">Testimoni dari customer yang puas dengan layanan kami</p>
+        
+        <div class="testimonials-grid">
+            @foreach($testimonials as $testimonial)
+            <div class="testimonial-card fade-in {{ $testimonial->is_featured ? 'featured' : '' }}">
+                <div class="testimonial-rating">
+                    @for($i = 1; $i <= 5; $i++)
+                        @if($i <= $testimonial->rating)
+                        <span class="star filled">★</span>
+                        @else
+                        <span class="star">☆</span>
+                        @endif
+                    @endfor
+                </div>
+                
+                <p class="testimonial-text">"{{ $testimonial->testimonial }}"</p>
+                
+                <div class="testimonial-author">
+                    @if($testimonial->photo)
+                    <img src="{{ asset('storage/' . $testimonial->photo) }}" alt="{{ $testimonial->customer_name }}" class="author-photo">
+                    @else
+                    <div class="author-photo-placeholder">
+                        {{ substr($testimonial->customer_name, 0, 1) }}
+                    </div>
+                    @endif
+                    
+                    <div class="author-info">
+                        <p class="author-name">{{ $testimonial->customer_name }}</p>
+                        @if($testimonial->position || $testimonial->company)
+                        <p class="author-position">
+                            {{ $testimonial->position }}{{ $testimonial->position && $testimonial->company ? ' - ' : '' }}{{ $testimonial->company }}
+                        </p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
 
 <!-- About Preview -->
 <section class="services section">

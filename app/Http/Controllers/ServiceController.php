@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Models\Product;
 
 class ServiceController extends Controller
 {
@@ -12,6 +13,11 @@ class ServiceController extends Controller
             ->orderBy('order')
             ->get();
 
-        return view('services', compact('services'));
+        $softwarePackages = Product::where('category', 'software')
+            ->where('is_active', true)
+            ->orderBy('order')
+            ->get();
+
+        return view('services', compact('services', 'softwarePackages'));
     }
 }

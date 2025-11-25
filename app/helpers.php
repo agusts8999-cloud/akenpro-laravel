@@ -7,6 +7,14 @@ if (!function_exists('setting')) {
     }
 }
 
+if (!function_exists('footer_links')) {
+    function footer_links()
+    {
+        $setting = \App\Models\Setting::where('key', 'footer_configuration')->first();
+        return $setting ? $setting->footer_links : [];
+    }
+}
+
 if (!function_exists('formatPhone')) {
     function formatPhone($phone)
     {

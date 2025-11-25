@@ -2,14 +2,81 @@
 // AKENPRO - Interactive JavaScript
 // ==========================================
 
-document.addEventListener('DOMContentLoaded', function() {
-    
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
+    // Image Slider
+    // ==========================================
+    let currentSlideIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let slideInterval;
+
+    function showSlide(index) {
+        if (slides.length === 0) return;
+
+        // Wrap around
+        if (index >= slides.length) currentSlideIndex = 0;
+        else if (index < 0) currentSlideIndex = slides.length - 1;
+        else currentSlideIndex = index;
+
+        // Hide all slides
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+
+        // Show current slide
+        slides[currentSlideIndex].classList.add('active');
+        if (dots[currentSlideIndex]) {
+            dots[currentSlideIndex].classList.add('active');
+        }
+    }
+
+    function changeSlide(direction) {
+        showSlide(currentSlideIndex + direction);
+        resetSlideInterval();
+    }
+
+    function currentSlide(index) {
+        showSlide(index);
+        resetSlideInterval();
+    }
+
+    function autoSlide() {
+        changeSlide(1);
+    }
+
+    function resetSlideInterval() {
+        clearInterval(slideInterval);
+        if (slides.length > 1) {
+            slideInterval = setInterval(autoSlide, 5000); // Change slide every 5 seconds
+        }
+    }
+
+    // Initialize slider
+    if (slides.length > 0) {
+        showSlide(0);
+        if (slides.length > 1) {
+            slideInterval = setInterval(autoSlide, 5000);
+        }
+
+        // Pause on hover
+        const sliderSection = document.querySelector('.slider-section');
+        if (sliderSection) {
+            sliderSection.addEventListener('mouseenter', () => clearInterval(slideInterval));
+            sliderSection.addEventListener('mouseleave', resetSlideInterval);
+        }
+    }
+
+    // Make functions globally accessible
+    window.changeSlide = changeSlide;
+    window.currentSlide = currentSlide;
+
     // ==========================================
     // Navbar Scroll Effect
     // ==========================================
     const navbar = document.getElementById('navbar');
-    
-    window.addEventListener('scroll', function() {
+
+    window.addEventListener('scroll', function () {
         if (window.scrollY > 50) {
             navbar.classList.add('scrolled');
         } else {
@@ -22,10 +89,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
     const menuToggle = document.getElementById('menuToggle');
     const navMenu = document.getElementById('navMenu');
-    
-    menuToggle.addEventListener('click', function() {
+
+    menuToggle.addEventListener('click', function () {
         navMenu.classList.toggle('active');
-        
+
         // Animate hamburger menu
         const spans = menuToggle.querySelectorAll('span');
         if (navMenu.classList.contains('active')) {
@@ -42,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Close mobile menu when clicking on a link
     const navLinks = document.querySelectorAll('.nav-link');
     navLinks.forEach(link => {
-        link.addEventListener('click', function() {
+        link.addEventListener('click', function () {
             navMenu.classList.remove('active');
             const spans = menuToggle.querySelectorAll('span');
             spans[0].style.transform = 'none';
@@ -55,20 +122,20 @@ document.addEventListener('DOMContentLoaded', function() {
     // Smooth Scroll for Anchor Links
     // ==========================================
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
+        anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
-            
+
             // Skip if href is just "#"
             if (href === '#') {
                 e.preventDefault();
                 return;
             }
-            
+
             const target = document.querySelector(href);
             if (target) {
                 e.preventDefault();
                 const offsetTop = target.offsetTop - 80; // Account for fixed navbar
-                
+
                 window.scrollTo({
                     top: offsetTop,
                     behavior: 'smooth'
@@ -85,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
         rootMargin: '0px 0px -50px 0px'
     };
 
-    const observer = new IntersectionObserver(function(entries) {
+    const observer = new IntersectionObserver(function (entries) {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
@@ -119,10 +186,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Parallax Effect for Floating Elements
     // ==========================================
     const floatingElements = document.querySelectorAll('.floating-element');
-    
-    window.addEventListener('scroll', function() {
+
+    window.addEventListener('scroll', function () {
         const scrolled = window.pageYOffset;
-        
+
         floatingElements.forEach((element, index) => {
             const speed = 0.5 + (index * 0.2);
             const yPos = -(scrolled * speed);
@@ -144,11 +211,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
     const buttons = document.querySelectorAll('.btn');
     buttons.forEach(button => {
-        button.addEventListener('mouseenter', function() {
+        button.addEventListener('mouseenter', function () {
             this.style.transform = 'translateY(-2px) scale(1.02)';
         });
-        
-        button.addEventListener('mouseleave', function() {
+
+        button.addEventListener('mouseleave', function () {
             this.style.transform = 'translateY(0) scale(1)';
         });
     });
@@ -157,23 +224,23 @@ document.addEventListener('DOMContentLoaded', function() {
     // Service Card Interactive Tilt Effect
     // ==========================================
     const cards = document.querySelectorAll('.service-card, .product-card');
-    
+
     cards.forEach(card => {
-        card.addEventListener('mousemove', function(e) {
+        card.addEventListener('mousemove', function (e) {
             const rect = card.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
-            
+
             const centerX = rect.width / 2;
             const centerY = rect.height / 2;
-            
+
             const rotateX = (y - centerY) / 20;
             const rotateY = (centerX - x) / 20;
-            
+
             card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
         });
-        
-        card.addEventListener('mouseleave', function() {
+
+        card.addEventListener('mouseleave', function () {
             card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
         });
     });
@@ -181,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
     // Loading Animation Complete
     // ==========================================
-    window.addEventListener('load', function() {
+    window.addEventListener('load', function () {
         document.body.classList.add('loaded');
     });
 
@@ -189,19 +256,19 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add Active State to Navigation Links
     // ==========================================
     const sections = document.querySelectorAll('section[id]');
-    
-    window.addEventListener('scroll', function() {
+
+    window.addEventListener('scroll', function () {
         let current = '';
-        
+
         sections.forEach(section => {
             const sectionTop = section.offsetTop;
             const sectionHeight = section.clientHeight;
-            
+
             if (window.pageYOffset >= sectionTop - 100) {
                 current = section.getAttribute('id');
             }
         });
-        
+
         navLinks.forEach(link => {
             link.classList.remove('active');
             if (link.getAttribute('href') === `#${current}`) {
@@ -221,57 +288,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // Performance Monitoring (Optional)
     // ==========================================
     if ('performance' in window) {
-        window.addEventListener('load', function() {
-            setTimeout(function() {
+        window.addEventListener('load', function () {
+            setTimeout(function () {
                 const perfData = window.performance.timing;
                 const pageLoadTime = perfData.loadEventEnd - perfData.navigationStart;
                 console.log(`⚡ Page loaded in ${pageLoadTime}ms`);
             }, 0);
         });
     }
-
-    // ==========================================
-    // Prevent Right Click on Images (Optional)
-    // ==========================================
-    // Uncomment if you want to protect images
-    /*
-    const images = document.querySelectorAll('img');
-    images.forEach(img => {
-        img.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-        });
-    });
-    */
-
-    // ==========================================
-    // Add Copy Protection (Optional)
-    // ==========================================
-    // Uncomment if you want to prevent text selection
-    /*
-    document.addEventListener('selectstart', function(e) {
-        e.preventDefault();
-    });
-    */
-
-    // ==========================================
-    // Easter Egg - Konami Code
-    // ==========================================
-    let konamiCode = [];
-    const konamiPattern = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    
-    document.addEventListener('keydown', function(e) {
-        konamiCode.push(e.key);
-        konamiCode = konamiCode.slice(-10);
-        
-        if (konamiCode.join('') === konamiPattern.join('')) {
-            document.body.style.animation = 'rainbow 2s linear infinite';
-            console.log('🎉 Easter egg activated! You found the secret!');
-            
-            setTimeout(() => {
-                document.body.style.animation = '';
-            }, 5000);
-        }
-    });
 
 });
 
@@ -295,7 +319,7 @@ function debounce(func, wait) {
 // Throttle function for scroll events
 function throttle(func, limit) {
     let inThrottle;
-    return function() {
+    return function () {
         const args = arguments;
         const context = this;
         if (!inThrottle) {

@@ -11,6 +11,11 @@ class Setting extends Model
         'value',
         'type',
         'group',
+        'footer_links',
+    ];
+
+    protected $casts = [
+        'footer_links' => 'array',
     ];
 
     public static function get($key, $default = null)

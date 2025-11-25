@@ -17,6 +17,48 @@
 <!-- Services Section -->
 <section class="services section">
     <div class="container">
+        <!-- Software Packages Section -->
+        @if(isset($softwarePackages) && $softwarePackages->count() > 0)
+        <section id="software" class="category-section" style="margin-bottom: var(--spacing-2xl);">
+            <div class="category-header" style="text-align: center; margin-bottom: var(--spacing-xl);">
+                <h2 class="category-title" style="font-size: 2rem; color: var(--text-primary); margin-bottom: var(--spacing-sm);">Pilihan Paket Software</h2>
+                <p class="category-description" style="color: var(--text-muted);">Pilih paket sesuai skala bisnis — dari kios kecil hingga enterprise.</p>
+            </div>
+            
+            <div class="pricing-grid">
+                @foreach($softwarePackages as $product)
+                <div class="pricing-card {{ $product->is_featured ? 'popular' : '' }}">
+                    @if($product->is_featured)
+                    <div class="popular-badge">Populer</div>
+                    @endif
+                    
+                    <div class="pricing-header">
+                        <h3 class="pricing-title">{{ $product->name }}</h3>
+                        <div class="pricing-price">{{ $product->price }}</div>
+                        <p class="pricing-desc">{{ $product->description }}</p>
+                    </div>
+                    
+                    <div class="pricing-features">
+                        @if(is_array($product->features))
+                            @foreach($product->features as $feature)
+                            <div class="feature-item">
+                                <span class="check">✓</span> {{ $feature }}
+                            </div>
+                            @endforeach
+                        @endif
+                    </div>
+                    
+                    <div class="pricing-action">
+                        <a href="https://wa.me/{{ setting('whatsapp_number') }}?text=Halo%20Akenpro%2C%20saya%20tertarik%20dengan%20paket%20{{ $product->name }}" target="_blank" class="btn btn-primary btn-block">
+                            Daftar Paket
+                        </a>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </section>
+        @endif
+
         <div class="services-grid">
             @foreach($services as $service)
             <div class="service-card fade-in">
@@ -50,6 +92,8 @@
             </div>
             @endforeach
         </div>
+
+
 
         <div style="text-align: center; margin-top: var(--spacing-xl); padding: var(--spacing-xl); background: var(--glass-bg); border-radius: var(--radius-lg); backdrop-filter: blur(10px);">
             <h3 style="margin-bottom: var(--spacing-md);">Butuh Konsultasi?</h3>

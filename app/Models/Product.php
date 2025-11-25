@@ -8,11 +8,13 @@ use Illuminate\Support\Str;
 class Product extends Model
 {
     protected $fillable = [
+        'main_category',
         'category',
         'name',
         'slug',
         'image',
         'price',
+        'description',
         'specifications',
         'features',
         'is_featured',
@@ -26,6 +28,14 @@ class Product extends Model
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Scope to filter by main category
+     */
+    public function scopeByMainCategory($query, $mainCategory)
+    {
+        return $query->where('main_category', $mainCategory);
+    }
 
     protected static function boot()
     {
